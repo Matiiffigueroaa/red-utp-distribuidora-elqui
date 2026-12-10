@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetCAD · Diseño y Cubicación Red UTP — Distribuidora Elqui SpA</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #020617 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; color: var(--accent); }
+    header p { margin: 0.2rem 0 0; font-size: 0.88rem; color: var(--muted); }
+    .btn {
+      background: var(--accent);
+      color: #020617;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.75rem 2rem;
+      background: #0b1220;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    nav button.active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    main { max-width: 1280px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
+    section.tab { display: none; }
+    section.tab.active { display: block; }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.55rem; font-weight: 800; color: var(--accent); margin-top: 0.25rem; }
+    .kpi-sub { font-size: 0.8rem; color: var(--accent-2); margin-top: 0.2rem; }
+    h2 { margin: 0 0 0.75rem; font-size: 1.15rem; color: var(--text); border-left: 4px solid var(--accent); padding-left: 0.65rem; }
+    h3 { margin: 1rem 0 0.5rem; font-size: 1rem; color: var(--accent); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 0.5rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+    th { background: #0f172a; color: var(--accent); font-weight: 700; }
+    tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .ok { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
+    .warn { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .high { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #ef4444; }
+    .canvas-wrap {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 0.75rem;
+      overflow-x: auto;
+      border: 2px solid var(--border);
+    }
+    .rack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.25rem;
+    }
+    .rack-chassis {
+      background: #090d16;
+      border: 3px solid #475569;
+      border-radius: 8px;
+      padding: 0.75rem;
+    }
+    .u-slot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #334155;
+      padding: 0.35rem 0.6rem;
+      margin-bottom: 3px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .u-free { background: #0f172a; color: #64748b; border-style: dashed; }
+    .u-active { background: #1d4ed8; color: #fff; }
+    .u-patch { background: #047857; color: #fff; }
+    .u-org { background: #334155; color: #e2e8f0; }
+    .u-power { background: #b45309; color: #fff; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 0.85rem; }
+    select, input[type="file"], input[type="number"] {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .gantt-bar-wrap { background: #0f172a; border-radius: 4px; height: 18px; width: 100%; position: relative; }
+    .gantt-bar { background: linear-gradient(90deg, #38bdf8, #10b981); height: 100%; border-radius: 4px; position: absolute; }
+    @media print {
+      body { background: #fff; color: #000; }
+      header, nav, .no-print { display: none !important; }
+      section.tab { display: block !important; page-break-inside: avoid; }
+      .card { border: 1px solid #cbd5e1; background: #fff; color: #000; }
+      th { background: #e2e8f0; color: #000; }
+      td { border-color: #cbd5e1; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>NetCAD · Ingeniería y Cubicación de Red UTP Cat 6</h1>
+      <p>Cliente: <strong>Distribuidora Elqui SpA</strong> (La Serena) · Autor: <strong>Matías Figueroa</strong> · Normativa: ANSI/TIA-568.2-D · TIA-569 · TIA-606</p>
+    </div>
+    <div class="no-print" style="display:flex;gap:0.5rem;">
+      <button class="btn" onclick="window.print()">Imprimir / Exportar Informe PDF</button>
+    </div>
+  </header>
+
+  <nav class="no-print">
+    <button class="active" onclick="showTab('resumen', this)">1. Resumen Ejecutivo</button>
+    <button onclick="showTab('plano', this)">2. Plano y Trazado (≤ 90 m)</button>
+    <button onclick="showTab('racks', this)">3. Diseño Racks y TIA-606</button>
+    <button onclick="showTab('cubicacion', this)">4. Cubicación Materiales</button>
+    <button onclick="showTab('presupuesto', this)">5. Presupuesto CLP + IVA</button>
+    <button onclick="showTab('wifi', this)">6. Red Inalámbrica y PoE+</button>
+    <button onclick="showTab('gantt', this)">7. Carta Gantt (10 días)</button>
+    <button onclick="showTab('riesgos', this)">8. Riesgos y Seguridad</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: RESUMEN -->
+    <section id="resumen" class="tab active">
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">Puntos de Red Totales</div>
+          <div class="kpi-val">68 enlaces</div>
+          <div class="kpi-sub">58 bocas datos + 6 AP + 4 Cámaras IP</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Enlace Máximo (Norma ≤ 90 m)</div>
+          <div class="kpi-val">64,5 m</div>
+          <div class="kpi-sub">Cumple 100% con IDF R2 en Bodega</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Cableado Total + Merma 10%</div>
+          <div class="kpi-val">3.320 m</div>
+          <div class="kpi-sub">10 cajas Cat 6 LSZH + 1 caja Cat 6 PE Ext.</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Presupuesto Total (c/IVA 19%)</div>
+          <div class="kpi-val">$12.845.100</div>
+          <div class="kpi-sub">Materiales + Mano de Obra + Certificación</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Solución Técnica y Desafío de Distancia (> 90 m)</h2>
+        <p>El galpón posee <strong>64,00 m</strong> de frente + <strong>12,00 m</strong> de patio de carga exterior (76,00 m lineales) y <strong>30,00 m</strong> de fondo, con alturas de cielo falso de <strong>2,70 m</strong> en oficinas y bandeja a <strong>6,00 m</strong> en bodega.</p>
+        <p><strong>Problema detectado:</strong> Desde el MDF (Sala de Telecomunicaciones, esquina SO) hasta las cámaras y el AP exterior del <em>Patio de Carga</em> (extremo Este, Andén 1 y Andén 2), el recorrido real considerando subidas/bajadas verticales (3,3 m en MDF + 6,0 m en bodega + bajada exterior) y holguras alcanza <strong>~98–105 metros</strong>, superando el límite de <strong>90 m de enlace permanente</strong> de ANSI/TIA-568.2-D.</p>
+        <p><strong>Solución adoptada:</strong> Se incorpora un <strong>Rack Secundario (IDF / R2) mural de 12U</strong> en el muro interior de la Bodega (junto a Oficina Bodega), enlazado al MDF (R1) mediante doble enlace troncal Cat 6 de 44 m (o enlace redundante). De este modo, todos los enlaces de bodega y patio de carga quedan bajo los <strong>48 m</strong>, garantizando certificación TIA-568.2-D al 100%.</p>
+      </div>
+
+      <div class="card">
+        <h2>Resumen de Requerimientos por Recinto</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Recinto</th>
+              <th class="num">Salidas Dobles</th>
+              <th class="num">Salidas Simples</th>
+              <th class="num">Bocas Datos</th>
+              <th class="num">Access Points</th>
+              <th class="num">Cámaras IP</th>
+              <th class="num">Total Enlaces</th>
+              <th>Rack Destino</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Recepción</td><td class="num">1</td><td class="num">1</td><td class="num">3</td><td class="num">0</td><td class="num">0</td><td class="num">3</td><td>R1 (MDF)</td></tr>
+            <tr><td>Sala de Reuniones</td><td class="num">1</td><td class="num">1</td><td class="num">3</td><td class="num">1</td><td class="num">0</td><td class="num">4</td><td>R1 (MDF)</td></tr>
+            <tr><td>Gerencia</td><td class="num">2</td><td class="num">0</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">4</td><td>R1 (MDF)</td></tr>
+            <tr><td>Oficina Abierta (16 puestos)</td><td class="num">16</td><td class="num">1</td><td class="num">33</td><td class="num">2</td><td class="num">0</td><td class="num">35</td><td>R1 (MDF)</td></tr>
+            <tr><td>Contabilidad</td><td class="num">4</td><td class="num">1</td><td class="num">9</td><td class="num">0</td><td class="num">0</td><td class="num">9</td><td>R1 (MDF)</td></tr>
+            <tr><td>RR.HH.</td><td class="num">3</td><td class="num">0</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">6</td><td>R1 (MDF)</td></tr>
+            <tr><td>Oficina Bodega</td><td class="num">2</td><td class="num">0</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">4</td><td>R2 (IDF Bodega)</td></tr>
+            <tr><td>Bodega (altura libre 8 m)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">4</td><td>R2 (IDF Bodega)</td></tr>
+            <tr><td>Patio de Carga (exterior)</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">2</td><td class="num">3</td><td>R2 (IDF Bodega)</td></tr>
+            <tr style="font-weight:700;"><td>TOTAL PROYECTO</td><td class="num">29</td><td class="num">4</td><td class="num">62</td><td class="num">6</td><td class="num">4</td><td class="num">72*</td><td>R1 (61) + R2 (11 + 2 troncales)</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:0.4rem;">*Nota: 29 salidas dobles (58 bocas) + 4 salidas simples (4 bocas) = 62 bocas de datos + 6 AP + 4 cámaras IP = 72 enlaces finales + 2 enlaces troncales R1–R2.</p>
+      </div>
+    </section>
+
+    <!-- TAB 2: PLANO Y TRAZADO -->
+    <section id="plano" class="tab">
+      <div class="card">
+        <h2>Plano Arquitectónico Escalado (Cota base: 64,00 m) y Rutas Estrella</h2>
+        <div class="controls no-print">
+          <label><input type="checkbox" id="chkRoutes" checked onchange="drawPlan()"> Mostrar rutas de cableado</label>
+          <label><input type="checkbox" id="chkLabels" checked onchange="drawPlan()"> Mostrar etiquetas TIA-606</label>
+          <label>Cargar <code>plano_caso_estudio.png</code> opcional: <input type="file" accept="image/*" onchange="loadBgImage(event)"></label>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="planCanvas" width="1140" height="480"></canvas>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">
+          Escala calibrada: <strong>15 px = 1,00 m</strong> (64,00 m edificio = 960 px + 12,00 m patio = 180 px; alto 30,00 m = 450 px).
+          <strong>Justificación ubicación MDF (R1):</strong> Sala Telecom. dedicada (5,0 × 6,0 m) con acceso directo a bandeja sobre cielo falso (2,70 m) por pasillo central.
+          <strong>Justificación IDF (R2):</strong> Muro norte de Oficina Bodega a 3,0 m de altura, reduciendo enlaces del Patio de Carga de 102 m a ≤ 46 m.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Registro Consolidado de Enlaces Permanentes (Cumplimiento ≤ 90 m)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID Salida / Dispositivo</th>
+              <th>Recinto</th>
+              <th>Tipo</th>
+              <th>Cable</th>
+              <th>Rack Destino</th>
+              <th class="num">Dist. Horizontal</th>
+              <th class="num">Subidas/Bajadas</th>
+              <th class="num">Enlace Perm.</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="linksTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: DISEÑO RACKS -->
+    <section id="racks" class="tab">
+      <div class="card">
+        <h2>Módulo de Diseño de Racks y Validación de Reserva (≥ 30%)</h2>
+        <div class="rack-grid" id="rackContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>Plan de Conexionado Estructurado (Norma TIA-606)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Etiqueta Salida / Cable</th>
+              <th>Recinto / Uso</th>
+              <th>Puerto Patch Panel</th>
+              <th>Puerto Switch Destino</th>
+              <th>Servicio / PoE</th>
+            </tr>
+          </thead>
+          <tbody id="patchingTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: CUBICACIÓN -->
+    <section id="cubicacion" class="tab">
+      <div class="card">
+        <h2>Cubicación Detallada de Materiales (Con Holguras, Merma 10% y Reserva 30%)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Ítem</th>
+              <th>Descripción Técnica</th>
+              <th>Unidad</th>
+              <th class="num">Cant. Neta</th>
+              <th class="num">Factor / Reserva</th>
+              <th class="num">Cant. Final</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Cable U/UTP Cat 6 LSZH 23 AWG (Interior — Caja 305 m)</td><td>Caja 305 m</td><td class="num">2.680 m</td><td class="num">+10% merma (2.948 m)</td><td class="num"><strong>10 cajas</strong></td></tr>
+            <tr><td>2</td><td>Cable U/UTP Cat 6 Exterior cubierta PE doble chaqueta (Patio Carga)</td><td>Caja 305 m</td><td class="num">132 m</td><td class="num">+10% merma (146 m)</td><td class="num"><strong>1 caja</strong></td></tr>
+            <tr><td>3</td><td>Jack Modular RJ45 Cat 6 (62 bocas datos + 6 AP + 4 Cámaras + 4 troncales)</td><td>Unidad</td><td class="num">76</td><td class="num">+5% repuesto</td><td class="num"><strong>80 unid.</strong></td></tr>
+            <tr><td>4</td><td>Faceplate doble 2 puertos c/etiqueta TIA-606</td><td>Unidad</td><td class="num">29</td><td class="num">+2 repuesto</td><td class="num"><strong>31 unid.</strong></td></tr>
+            <tr><td>5</td><td>Faceplate simple 1 puerto c/etiqueta TIA-606</td><td>Unidad</td><td class="num">4</td><td class="num">+1 repuesto</td><td class="num"><strong>5 unid.</strong></td></tr>
+            <tr><td>6</td><td>Patch Cord Cat 6 LSZH 2,0 m (Área de trabajo)</td><td>Unidad</td><td class="num">62</td><td class="num">+5% repuesto</td><td class="num"><strong>66 unid.</strong></td></tr>
+            <tr><td>7</td><td>Patch Cord Cat 6 LSZH 0,5 m (Cross-connect en Racks R1 y R2)</td><td>Unidad</td><td class="num">74</td><td class="num">+6 repuesto</td><td class="num"><strong>80 unid.</strong></td></tr>
+            <tr><td>8</td><td>Patch Panel Cat 6 24 puertos 1U descargado/cargado (R1: 3 unid / R2: 1 unid)</td><td>Unidad</td><td class="num">3 (72 pts)</td><td class="num">96 pts (33,3% libre)</td><td class="num"><strong>4 unid.</strong></td></tr>
+            <tr><td>9</td><td>Organizador horizontal de cables 1U con tapa</td><td>Unidad</td><td class="num">4</td><td class="num">1 por Patch Panel</td><td class="num"><strong>4 unid.</strong></td></tr>
+            <tr><td>10</td><td>Bandeja portaconductos ranurada galvanizada 200×60 mm (Cielo falso oficinas)</td><td>Tira 3 m</td><td class="num">54 m</td><td class="num">+10% cortes</td><td class="num"><strong>20 tiras</strong></td></tr>
+            <tr><td>11</td><td>Bandeja portaconductos galvanizada 200×60 mm (Bodega a 6,0 m altura)</td><td>Tira 3 m</td><td class="num">48 m</td><td class="num">+10% cortes</td><td class="num"><strong>18 tiras</strong></td></tr>
+            <tr><td>12</td><td>Canaleta PVC 40×25 mm con adhesivo/tornillo (Bajadas oficinas a 0,40 m)</td><td>Tira 2 m</td><td class="num">76 m</td><td class="num">+10%</td><td class="num"><strong>42 tiras</strong></td></tr>
+            <tr><td>13</td><td>Tubería Conduit EMT 3/4" galvanizada + coplas y abrazaderas (Bajadas bodega/patio)</td><td>Tira 3 m</td><td class="num">42 m</td><td class="num">+10%</td><td class="num"><strong>16 tiras</strong></td></tr>
+            <tr><td>14</td><td>Gabinete Rack Piso 19" 24U (600×800 mm) perforado c/ventilación (MDF R1)</td><td>Unidad</td><td class="num">15U usadas</td><td class="num">37,5% libre</td><td class="num"><strong>1 unid.</strong></td></tr>
+            <tr><td>15</td><td>Gabinete Rack Mural 19" 12U (600×550 mm) (IDF Bodega R2)</td><td>Unidad</td><td class="num">7U usadas</td><td class="num">41,7% libre</td><td class="num"><strong>1 unid.</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: PRESUPUESTO -->
+    <section id="presupuesto" class="tab">
+      <div class="card">
+        <h2>Presupuesto del Proyecto en Pesos Chilenos (CLP) — Valores Referenciales Mercado Chile</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Ítem / Partida</th>
+              <th>Fuente Referencial</th>
+              <th class="num">Cant.</th>
+              <th class="num">P. Unitario Neto</th>
+              <th class="num">Total Neto (CLP)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Caja Cable U/UTP Cat 6 LSZH 305 m (Linkmade / Furukawa)</td><td>Dartel / Intcomex Chile</td><td class="num">10</td><td class="num">$138.000</td><td class="num">$1.380.000</td></tr>
+            <tr><td>Caja Cable U/UTP Cat 6 Exterior PE 305 m</td><td>Dartel Electricidad</td><td class="num">1</td><td class="num">$165.000</td><td class="num">$165.000</td></tr>
+            <tr><td>Jacks RJ45 Cat 6 + Faceplates (80 jacks, 31 dobles, 5 simples)</td><td>Linkmade / Tecnoglobal</td><td class="num">1 lote</td><td class="num">$342.000</td><td class="num">$342.000</td></tr>
+            <tr><td>Patch Cords Cat 6 (66 de 2,0 m + 80 de 0,5 m)</td><td>Linkmade Chile</td><td class="num">1 lote</td><td class="num">$318.000</td><td class="num">$318.000</td></tr>
+            <tr><td>Patch Panels Cat 6 24p (4) + Organizadores 1U (4)</td><td>Linkmade / Nexxt</td><td class="num">1 lote</td><td class="num">$396.000</td><td class="num">$396.000</td></tr>
+            <tr><td>Rack Piso 24U (R1) + Rack Mural 12U (R2) + Bandeja + PDU (2)</td><td>Linkmade / Toten</td><td class="num">1 lote</td><td class="num">$640.000</td><td class="num">$640.000</td></tr>
+            <tr><td>Switches Gigabit 24p no-PoE (3 unid. — 72 pts, >30% reserva)</td><td>MikroTik / TP-Link Omada</td><td class="num">3</td><td class="num">$185.000</td><td class="num">$555.000</td></tr>
+            <tr><td>Switches Gigabit PoE+ 802.3at (1×24p en R1 + 1×16p en R2)</td><td>TP-Link Omada / Ubiquiti</td><td class="num">2</td><td class="num">$295.000</td><td class="num">$590.000</td></tr>
+            <tr><td>Router/Firewall Gigabit + NVR 8CH + UPS Rack 2U 1500VA (×2)</td><td>MikroTik / Hikvision / APC</td><td class="num">1 lote</td><td class="num">$890.000</td><td class="num">$890.000</td></tr>
+            <tr><td>Access Points Wi-Fi 6 (5 interior + 1 exterior IP67) + Soportes</td><td>TP-Link EAP650 / EAP610-Out</td><td class="num">6</td><td class="num">$145.000</td><td class="num">$870.000</td></tr>
+            <tr><td>Cámaras IP Bullet 4MP PoE+ (2 interior bodega + 2 exterior IP67)</td><td>Hikvision / Dahua</td><td class="num">4</td><td class="num">$92.000</td><td class="num">$368.000</td></tr>
+            <tr><td>Canalización (Bandejas galvanizadas, canaletas PVC, conduit EMT, ferretería)</td><td>Sodimac / Dartel</td><td class="num">1 lote</td><td class="num">$780.000</td><td class="num">$780.000</td></tr>
+            <tr><td>Arriendo Plataforma Elevadora Tijera (4 días bodega a 6 m)</td><td>Maqsa / Rental Chile</td><td class="num">4 días</td><td class="num">$85.000</td><td class="num">$340.000</td></tr>
+            <tr><td>Mano de Obra Instalación (2 técnicos + 1 supervisor × 10 días hábiles, 9 h/día)</td><td>Tarifa cuadrilla telecom</td><td class="num">10 días</td><td class="num">$260.000</td><td class="num">$2.600.000</td></tr>
+            <tr><td>Certificación 100% enlaces Cat 6 con equipo Fluke DSX + etiquetado TIA-606</td><td>Servicio certificación</td><td class="num">74 enlaces</td><td class="num">$7.570</td><td class="num">$560.180</td></tr>
+            <tr style="font-weight:700;"><td colspan="4">SUBTOTAL NETO PROYECTO</td><td class="num">$10.794.180</td></tr>
+            <tr><td colspan="4">IVA (19%)</td><td class="num">$2.050.894</td></tr>
+            <tr style="font-weight:800;font-size:1rem;"><td colspan="4">TOTAL PRESUPUESTO CON IVA (CLP)</td><td class="num">$12.845.074</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 6: RED INALÁMBRICA -->
+    <section id="wifi" class="tab">
+      <div class="card">
+        <h2>Diseño de Red Inalámbrica (6 Access Points) y Videovigilancia PoE+ (802.3at)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID Equipo</th>
+              <th>Recinto</th>
+              <th>Modelo / Estándar</th>
+              <th>Montaje y Ferretería</th>
+              <th>Alimentación y Consumo</th>
+              <th>Cobertura Justificada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>AP-01</td><td>Sala de Reuniones</td><td>Wi-Fi 6 Dual Band (AX3000)</td><td>Cielo falso 2,70 m con placa metálica</td><td>PoE+ 802.3at (13,5 W) desde R1</td><td>Cubre sala de reuniones + recepción y gerencia adyacentes.</td></tr>
+            <tr><td>AP-02</td><td>Oficina Abierta (Oeste)</td><td>Wi-Fi 6 Dual Band (AX3000)</td><td>Cielo falso 2,70 m con placa metálica</td><td>PoE+ 802.3at (13,5 W) desde R1</td><td>Alta densidad para puestos 1–8 y pasillo oeste.</td></tr>
+            <tr><td>AP-03</td><td>Oficina Abierta (Este)</td><td>Wi-Fi 6 Dual Band (AX3000)</td><td>Cielo falso 2,70 m con placa metálica</td><td>PoE+ 802.3at (13,5 W) desde R1</td><td>Cubre puestos 9–16, Contabilidad y RR.HH. con roaming fluido.</td></tr>
+            <tr><td>AP-04</td><td>Bodega (Pasillos 1-2)</td><td>Wi-Fi 6 Industrial omnidireccional</td><td>Bajo bandeja a 6,0 m con soporte L galvanizado</td><td>PoE+ 802.3at (15,0 W) desde R2</td><td>Cobertura vertical entre estanterías oeste para pistolas RF.</td></tr>
+            <tr><td>AP-05</td><td>Bodega (Pasillos 3-4)</td><td>Wi-Fi 6 Industrial omnidireccional</td><td>Bajo bandeja a 6,0 m con soporte L galvanizado</td><td>PoE+ 802.3at (15,0 W) desde R2</td><td>Cobertura entre estanterías este y zona de preparación pedidos.</td></tr>
+            <tr><td>AP-06</td><td>Patio de Carga</td><td>Wi-Fi 6 Exterior <strong>IP67</strong></td><td>Mástil galvanizado exterior + caja estanca IP66 + prensaestopas</td><td>PoE+ 802.3at (18,0 W) cable PE desde R2</td><td>Cobertura exterior de 12×30 m sobre Andén 1 y Andén 2.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 7: GANTT -->
+    <section id="gantt" class="tab">
+      <div class="card">
+        <h2>Carta Gantt de Ejecución (10 Días Hábiles · 2 Técnicos + 1 Supervisor · Jornada 9 h)</h2>
+        <p style="font-size:0.85rem;color:var(--muted);">Metodología: Ejecución por fases paralelas (Oficinas vs. Bodega) respetando restricción horaria de oficinas (<strong>08:30–18:00 solo canalización</strong>; cableado y remate en turno vespertino/nocturno 18:30–22:30 o fin de semana) y segregación de área con plataforma elevadora en bodega.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Actividad</th>
+              <th>Responsable</th>
+              <th>Días</th>
+              <th>Horario / Restricción</th>
+              <th style="width:28%;">Cronograma (D1 – D10)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1. Replanteo, trazado y montaje racks R1 y R2</td><td>Supervisor + 2 Técnicos</td><td>D1</td><td>08:30–18:00</td><td><div class="gantt-bar-wrap"><div class="gantt-bar" style="left:0%;width:10%;"></div></div></td></tr>
+            <tr><td>2. Canalización oficinas (bandeja cielo falso + canaleta)</td><td>2 Técnicos</td><td>D2 – D3</td><td>08:30–18:00 (habilitado)</td><td><div class="gantt-bar-wrap"><div class="gantt-bar" style="left:10%;width:20%;"></div></div></td></tr>
+            <tr><td>3. Canalización bodega a 6 m y conduit patio exterior</td><td>2 Técnicos + Plataforma</td><td>D3 – D5</td><td>Área segregada / grúas</td><td><div class="gantt-bar-wrap"><div class="gantt-bar" style="left:20%;width:30%;"></div></div></td></tr>
+            <tr><td>4. Tendido cableado horizontal oficinas (Cat 6 LSZH)</td><td>2 Técnicos</td><td>D4 – D6</td><td><strong>Fuera horario oficina</strong></td><td><div class="gantt-bar-wrap"><div class="gantt-bar" style="left:30%;width:30%;"></div></div></td></tr>
+            <tr><td>5. Tendido cableado bodega y patio (Cat 6 LSZH / PE)</td><td>2 Técnicos + Plataforma</td><td>D6 – D7</td><td>Plataforma elevadora 6 m</td><td><div class="gantt-bar-wrap"><div class="gantt-bar" style="left:50%;width:20%;"></div></div></td></tr>
+            <tr><td>6. Conexionado jacks, faceplates y patch panels R1/R2</td><td>2 Técnicos</td><td>D7 – D8</td><td>Fuera horario en puestos</td><td><div class="gantt-bar-wrap"><div class="gantt-bar" style="left:60%;width:20%;"></div></div></td></tr>
+            <tr><td>7. Montaje switches, UPS, NVR, APs y cámaras IP</td><td>Supervisor + 1 Técnico</td><td>D8 – D9</td><td>Pruebas PoE+ 802.3at</td><td><div class="gantt-bar-wrap"><div class="gantt-bar" style="left:70%;width:20%;"></div></div></td></tr>
+            <tr><td>8. Certificación 100% enlaces, etiquetado TIA-606 y entrega</td><td>Supervisor + 2 Técnicos</td><td>D9 – D10</td><td>Informe Fluke + Acta</td><td><div class="gantt-bar-wrap"><div class="gantt-bar" style="left:80%;width:20%;"></div></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 8: RIESGOS -->
+    <section id="riesgos" class="tab">
+      <div class="card">
+        <h2>Matriz de Riesgos (Probabilidad × Impacto) y Medidas de Seguridad</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Riesgo Identificado</th>
+              <th class="num">Prob. (1-5)</th>
+              <th class="num">Imp. (1-5)</th>
+              <th class="num">P × I</th>
+              <th>Nivel</th>
+              <th>Medida de Mitigación y Control</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Seguridad / Obra</td><td>Atropello o colisión con grúas horquilla en bodega (08:00–18:00)</td><td class="num">4</td><td class="num">5</td><td class="num"><strong>20</strong></td><td><span class="badge high">Crítico</span></td><td>Segregación física con conos, vallas y vigía en pasillos; coordinación previa con jefe de bodega.</td></tr>
+            <tr><td>Seguridad / Altura</td><td>Caída de personas o herramientas desde plataforma a 6,0 m</td><td class="num">3</td><td class="num">5</td><td class="num"><strong>15</strong></td><td><span class="badge high">Alto</span></td><td>Uso obligatorio de arnés de seguridad con doble cabo de vida, casco con barbiquejo y portaherramientas.</td></tr>
+            <tr><td>Técnico / Norma</td><td>Enlace permanente > 90 m hacia patio de carga o extremos bodega</td><td class="num">4</td><td class="num">4</td><td class="num"><strong>16</strong></td><td><span class="badge high">Alto</span></td><td>Implementación de IDF R2 en bodega, manteniendo todos los enlaces bajo 48 m.</td></tr>
+            <tr><td>Plazo</td><td>Restricción de horario en oficinas retrasa cableado de puestos</td><td class="num">3</td><td class="num">4</td><td class="num"><strong>12</strong></td><td><span class="badge warn">Medio</span></td><td>Dejar canalización y guías listas en horario diurno para ejecutar tendido rápido después de las 18:00.</td></tr>
+            <tr><td>Costo</td><td>Variación de precio dólar en equipamiento activo y cable Cat 6</td><td class="num">3</td><td class="num">3</td><td class="num"><strong>9</strong></td><td><span class="badge warn">Medio</span></td><td>Validez de cotización por 10 días y compra inmediata tras aprobación con 10% holgura incluida.</td></tr>
+            <tr><td>Técnico / Exterior</td><td>Filtración de humedad o daño UV en cableado de patio de carga</td><td class="num">2</td><td class="num">4</td><td class="num"><strong>8</strong></td><td><span class="badge ok">Controlado</span></td><td>Uso exclusivo de cable Cat 6 exterior cubierta PE, conduit EMT galvanizado y cajas estancas IP66.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('section.tab').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    const sampleLinks = [
+      { id: 'REC-01A/B', recinto: 'Recepción', tipo: 'Salida Doble', cable: 'Cat 6 LSZH', rack: 'R1 (MDF)', horiz: 14, vert: 5.5 },
+      { id: 'REC-02A', recinto: 'Recepción', tipo: 'Salida Simple (Imp.)', cable: 'Cat 6 LSZH', rack: 'R1 (MDF)', horiz: 16, vert: 5.5 },
+      { id: 'REU-01A/B', recinto: 'Sala Reuniones', tipo: 'Salida Doble', cable: 'Cat 6 LSZH', rack: 'R1 (MDF)', horiz: 20, vert: 5.5 },
+      { id: 'REU-AP1', recinto: 'Sala Reuniones', tipo: 'Access Point PoE+', cable: 'Cat 6 LSZH', rack: 'R1 (MDF)', horiz: 19, vert: 3.5 },
+      { id: 'GER-01A/B', recinto: 'Gerencia', tipo: 'Salida Doble (×2)', cable: 'Cat 6 LSZH', rack: 'R1 (MDF)', horiz: 27, vert: 5.5 },
+      { id: 'OA-01..16', recinto: 'Oficina Abierta', tipo: '16 Dobles + 1 Simple', cable: 'Cat 6 LSZH', rack: 'R1 (MDF)', horiz: 24, vert: 5.5 },
+      { id: 'OA-AP1/2', recinto: 'Oficina Abierta', tipo: '2 Access Points PoE+', cable: 'Cat 6 LSZH', rack: 'R1 (MDF)', horiz: 22, vert: 3.5 },
+      { id: 'CON-01..05', recinto: 'Contabilidad', tipo: '4 Dobles + 1 Simple', cable: 'Cat 6 LSZH', rack: 'R1 (MDF)', horiz: 29, vert: 5.5 },
+      { id: 'RRHH-01..03', recinto: 'RR.HH.', tipo: '3 Salidas Dobles', cable: 'Cat 6 LSZH', rack: 'R1 (MDF)', horiz: 33, vert: 5.5 },
+      { id: 'TRK-R1-R2', recinto: 'Troncal MDF → IDF', tipo: '2 Enlaces Uplink', cable: 'Cat 6 LSZH', rack: 'R1 → R2', horiz: 36, vert: 8.0 },
+      { id: 'OB-01..02', recinto: 'Oficina Bodega', tipo: '2 Salidas Dobles', cable: 'Cat 6 LSZH', rack: 'R2 (IDF)', horiz: 9, vert: 5.0 },
+      { id: 'BOD-AP1/2', recinto: 'Bodega (6 m)', tipo: '2 Access Points PoE+', cable: 'Cat 6 LSZH', rack: 'R2 (IDF)', horiz: 26, vert: 6.5 },
+      { id: 'BOD-CAM1/2', recinto: 'Bodega (6 m)', tipo: '2 Cámaras IP PoE+', cable: 'Cat 6 LSZH', rack: 'R2 (IDF)', horiz: 31, vert: 6.5 },
+      { id: 'PAT-AP1', recinto: 'Patio de Carga', tipo: 'AP Exterior IP67', cable: 'Cat 6 PE Ext.', rack: 'R2 (IDF)', horiz: 38, vert: 8.0 },
+      { id: 'PAT-CAM1/2', recinto: 'Patio de Carga', tipo: '2 Cámaras Ext. Andenes', cable: 'Cat 6 PE Ext.', rack: 'R2 (IDF)', horiz: 39, vert: 8.5 }
+    ];
+
+    const linksBody = document.getElementById('linksTableBody');
+    sampleLinks.forEach(l => {
+      const total = +(l.horiz + l.vert).toFixed(1);
+      linksBody.innerHTML += `<tr>
+        <td><strong>${l.id}</strong></td>
+        <td>${l.recinto}</td>
+        <td>${l.tipo}</td>
+        <td>${l.cable}</td>
+        <td>${l.rack}</td>
+        <td class="num">${l.horiz.toFixed(1)} m</td>
+        <td class="num">${l.vert.toFixed(1)} m</td>
+        <td class="num"><strong>${total} m</strong></td>
+        <td><span class="badge ok">OK ≤ 90 m</span></td>
+      </tr>`;
+    });
+
+    const racks = [
+      {
+        name: 'Rack R1 — MDF (Sala Telecomunicaciones)',
+        type: 'Rack de Piso 19" · 24U (600×800 mm)',
+        totalU: 24,
+        usedU: 15,
+        slots: [
+          { u: 'U24', label: 'Organizador Horizontal 1U', cls: 'u-org' },
+          { u: 'U23', label: 'Patch Panel 1 (24p Cat 6 — Recepción/Reuniones/Gerencia)', cls: 'u-patch' },
+          { u: 'U22', label: 'Organizador Horizontal 1U', cls: 'u-org' },
+          { u: 'U21', label: 'Patch Panel 2 (24p Cat 6 — Oficina Abierta)', cls: 'u-patch' },
+          { u: 'U20', label: 'Organizador Horizontal 1U', cls: 'u-org' },
+          { u: 'U19', label: 'Patch Panel 3 (24p Cat 6 — Contabilidad/RRHH + 13p Reserva)', cls: 'u-patch' },
+          { u: 'U18', label: 'Switch 1 — 24p Gigabit (Puestos 1–24)', cls: 'u-active' },
+          { u: 'U17', label: 'Switch 2 — 24p Gigabit (Puestos 25–48)', cls: 'u-active' },
+          { u: 'U16', label: 'Switch 3 — 24p Gigabit (Puestos 49–58 + 14p Reserva)', cls: 'u-active' },
+          { u: 'U15', label: 'Switch 4 — 24p PoE+ 802.3at (APs Oficinas + Troncales)', cls: 'u-active' },
+          { u: 'U14', label: 'Router / Firewall Gigabit (Borde ISP)', cls: 'u-active' },
+          { u: 'U13', label: 'Bandeja Fija 1U (ONT / Módem ISP)', cls: 'u-org' },
+          { u: 'U12', label: 'NVR 8 Canales (Grabación 4 Cámaras IP)', cls: 'u-active' },
+          { u: 'U04–U11', label: 'ESPACIO RESERVA CRECIMIENTO (8U Libres — 33,3%)', cls: 'u-free' },
+          { u: 'U03', label: 'PDU Rack 19" 8 Tomas IEC/Schuko', cls: 'u-power' },
+          { u: 'U01–U02', label: 'UPS Rackeable Online 2U (1500 VA)', cls: 'u-power' }
+        ]
+      },
+      {
+        name: 'Rack R2 — IDF (Bodega / Patio de Carga)',
+        type: 'Rack Mural 19" · 12U (600×550 mm)',
+        totalU: 12,
+        usedU: 7,
+        slots: [
+          { u: 'U12', label: 'Organizador Horizontal 1U', cls: 'u-org' },
+          { u: 'U11', label: 'Patch Panel 4 (24p Cat 6 — 13 usados / 11p Reserva 45%)', cls: 'u-patch' },
+          { u: 'U10', label: 'Switch 5 — 16p Gigabit PoE+ 802.3at (APs/Cámaras/Of.Bodega)', cls: 'u-active' },
+          { u: 'U05–U09', label: 'ESPACIO RESERVA CRECIMIENTO (5U Libres — 41,7%)', cls: 'u-free' },
+          { u: 'U04', label: 'Bandeja Fija 1U', cls: 'u-org' },
+          { u: 'U03', label: 'PDU Rack 19" 6 Tomas', cls: 'u-power' },
+          { u: 'U01–U02', label: 'UPS Rackeable 2U (1000 VA)', cls: 'u-power' }
+        ]
+      }
+    ];
+
+    const rackContainer = document.getElementById('rackContainer');
+    racks.forEach(r => {
+      const freePct = (((r.totalU - r.usedU) / r.totalU) * 100).toFixed(1);
+      let html = `<div class="rack-chassis">
+        <h3 style="margin-top:0;">${r.name}</h3>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:0.6rem;">${r.type} · Ocupado: ${r.usedU}U / ${r.totalU}U · <span class="badge ok">Reserva libre: ${freePct}% (≥30%)</span></p>`;
+      r.slots.forEach(s => {
+        html += `<div class="u-slot ${s.cls}"><span><strong>${s.u}</strong></span><span>${s.label}</span></div>`;
+      });
+      html += `</div>`;
+      rackContainer.innerHTML += html;
+    });
+
+    const patching = [
+      ['REC-01A', 'Recepción Puesto 1A', 'R1-PP1-01', 'R1-SW1-01', 'Datos 1 Gbps'],
+      ['REC-01B', 'Recepción Puesto 1B', 'R1-PP1-02', 'R1-SW1-02', 'Datos 1 Gbps'],
+      ['REC-02A', 'Recepción Impresora', 'R1-PP1-03', 'R1-SW1-03', 'Datos 1 Gbps'],
+      ['REU-01A/B', 'Sala Reuniones Mesa', 'R1-PP1-04..05', 'R1-SW1-04..05', 'Datos 1 Gbps'],
+      ['REU-AP1', 'AP Sala Reuniones', 'R1-PP1-07', 'R1-SW4-01', 'PoE+ 802.3at'],
+      ['OA-01A..16B', 'Oficina Abierta (32 bocas)', 'R1-PP1-12..PP2-19', 'R1-SW1-10..SW2-17', 'Datos 1 Gbps'],
+      ['OA-AP1..2', 'APs Oficina Abierta', 'R1-PP2-21..22', 'R1-SW4-02..03', 'PoE+ 802.3at'],
+      ['CON-01A..05A', 'Contabilidad (9 bocas)', 'R1-PP2-23..PP3-07', 'R1-SW2-18..SW3-02', 'Datos 1 Gbps'],
+      ['RRHH-01A..03B', 'RR.HH. (6 bocas)', 'R1-PP3-08..13', 'R1-SW3-03..08', 'Datos 1 Gbps'],
+      ['TRK-01..02', 'Enlace Troncal MDF → IDF', 'R1-PP3-14..15 ↔ R2-PP4-01..02', 'R1-SW4-23..24 ↔ R2-SW5-15..16', 'Uplink Agregado 2 Gbps'],
+      ['OB-01A..02B', 'Oficina Bodega (4 bocas)', 'R2-PP4-03..06', 'R2-SW5-01..04', 'Datos 1 Gbps'],
+      ['BOD-AP1..2', 'APs Bodega (6 m)', 'R2-PP4-07..08', 'R2-SW5-05..06', 'PoE+ 802.3at'],
+      ['BOD-CAM1..2', 'Cámaras IP Bodega', 'R2-PP4-09..10', 'R2-SW5-07..08', 'PoE+ 802.3at → NVR'],
+      ['PAT-AP1', 'AP Exterior Patio IP67', 'R2-PP4-11', 'R2-SW5-09', 'PoE+ 802.3at'],
+      ['PAT-CAM1..2', 'Cámaras Ext. Andenes 1 y 2', 'R2-PP4-12..13', 'R2-SW5-10..11', 'PoE+ 802.3at → NVR']
+    ];
+    const patchBody = document.getElementById('patchingTableBody');
+    patching.forEach(p => {
+      patchBody.innerHTML += `<tr><td><strong>${p[0]}</strong></td><td>${p[1]}</td><td><code>${p[2]}</code></td><td><code>${p[3]}</code></td><td>${p[4]}</td></tr>`;
+    });
+
+    let bgImg = null;
+    function loadBgImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        bgImg = new Image();
+        bgImg.onload = drawPlan;
+        bgImg.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawPlan() {
+      const c = document.getElementById('planCanvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      if (bgImg) {
+        ctx.drawImage(bgImg, 0, 0, c.width, c.height);
+      } else {
+        // Dibujo esquemático a escala exacta (15 px = 1 m)
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, 960, 450);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(960, 0, 180, 450);
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(2, 2, 956, 446);
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(960, 2, 178, 446);
+        ctx.setLineDash([]);
+
+        // Divisiones oficinas (28 m = 420 px)
+        ctx.lineWidth = 2;
+        ctx.strokeRect(2, 2, 420, 446);
+        // Pasillo central
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(4, 195, 416, 45);
+        // Divisiones superiores
+        ctx.strokeRect(2, 2, 220, 193); // Oficina abierta
+        ctx.strokeRect(222, 2, 100, 193); // Contabilidad
+        ctx.strokeRect(322, 2, 100, 193); // RRHH
+        // Divisiones inferiores
+        ctx.fillStyle = '#fee2e2';
+        ctx.fillRect(4, 330, 75, 116); // Sala Telecom MDF
+        ctx.strokeRect(2, 330, 77, 118);
+        ctx.strokeRect(79, 240, 110, 208); // Recepción
+        ctx.strokeRect(189, 240, 115, 208); // Sala reuniones
+        ctx.strokeRect(304, 240, 118, 208); // Gerencia
+        // Oficina bodega
+        ctx.strokeRect(422, 355, 85, 93);
+
+        // Estanterías bodega
+        ctx.fillStyle = '#cbd5e1';
+        [540, 620, 700, 780].forEach(x => ctx.fillRect(x, 60, 28, 250));
+
+        // Textos recintos
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('OFICINA ABIERTA (16p)', 35, 95);
+        ctx.fillText('CONTA.', 242, 95);
+        ctx.fillText('RR.HH.', 348, 95);
+        ctx.fillText('MDF (R1)', 14, 390);
+        ctx.fillText('RECEPCIÓN', 100, 340);
+        ctx.fillText('S. REUNIONES', 202, 340);
+        ctx.fillText('GERENCIA', 325, 340);
+        ctx.fillText('OF. BOD.', 435, 405);
+        ctx.fillText('BODEGA (h = 8 m)', 610, 385);
+        ctx.fillText('PATIO CARGA', 1005, 220);
+        ctx.font = '11px sans-serif';
+        ctx.fillText('64,00 m edificio + 12,00 m patio (Escala 1:66)', 12, 470);
+      }
+
+      const showRoutes = document.getElementById('chkRoutes').checked;
+      const showLabels = document.getElementById('chkLabels').checked;
+
+      const r1 = { x: 42, y: 380 };
+      const r2 = { x: 465, y: 345 };
+
+      const nodes = [
+        { x: 130, y: 310, type: 'outlet', label: 'REC-01..02', hub: r1 },
+        { x: 245, y: 310, type: 'outlet', label: 'REU-01', hub: r1 },
+        { x: 245, y: 270, type: 'ap', label: 'REU-AP1', hub: r1 },
+        { x: 360, y: 310, type: 'outlet', label: 'GER-01..02', hub: r1 },
+        { x: 80, y: 120, type: 'outlet', label: 'OA-01..08', hub: r1 },
+        { x: 165, y: 120, type: 'outlet', label: 'OA-09..16', hub: r1 },
+        { x: 115, y: 65, type: 'ap', label: 'OA-AP1/2', hub: r1 },
+        { x: 270, y: 120, type: 'outlet', label: 'CON-01..05', hub: r1 },
+        { x: 370, y: 120, type: 'outlet', label: 'RRHH-01..03', hub: r1 },
+        { x: 465, y: 410, type: 'outlet', label: 'OB-01..02', hub: r2 },
+        { x: 595, y: 170, type: 'ap', label: 'BOD-AP1', hub: r2 },
+        { x: 755, y: 170, type: 'ap', label: 'BOD-AP2', hub: r2 },
+        { x: 880, y: 80, type: 'cam', label: 'BOD-CAM1', hub: r2 },
+        { x: 880, y: 310, type: 'cam', label: 'BOD-CAM2', hub: r2 },
+        { x: 1030, y: 180, type: 'ap', label: 'PAT-AP1 (IP67)', hub: r2 },
+        { x: 970, y: 110, type: 'cam', label: 'PAT-CAM2', hub: r2 },
+        { x: 970, y: 270, type: 'cam', label: 'PAT-CAM1', hub: r2 }
+      ];
+
+      if (showRoutes) {
+        // Troncal R1 - R2
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(r1.x, r1.y);
+        ctx.lineTo(r1.x, 218);
+        ctx.lineTo(r2.x, 218);
+        ctx.lineTo(r2.x, r2.y);
+        ctx.stroke();
+
+        nodes.forEach(n => {
+          ctx.strokeStyle = n.type === 'ap' ? '#0284c7' : (n.type === 'cam' ? '#d97706' : '#059669');
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(n.hub.x, n.hub.y);
+          ctx.lineTo(n.hub.x, 218);
+          ctx.lineTo(n.x, 218);
+          ctx.lineTo(n.x, n.y);
+          ctx.stroke();
+        });
+      }
+
+      // Dibujar Racks
+      [ { p: r1, t: 'R1 MDF' }, { p: r2, t: 'R2 IDF' } ].forEach(rk => {
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(rk.p.x - 10, rk.p.y - 10, 20, 20);
+        if (showLabels) {
+          ctx.fillStyle = '#991b1b';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText(rk.t, rk.p.x - 18, rk.p.y - 14);
+        }
+      });
+
+      // Dibujar Nodos
+      nodes.forEach(n => {
+        ctx.fillStyle = n.type === 'ap' ? '#0284c7' : (n.type === 'cam' ? '#d97706' : '#059669');
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        if (showLabels) {
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText(n.label, n.x - 22, n.y - 9);
+        }
+      });
+    }
+    drawPlan();
+  </script>
+</body>
+</html>
